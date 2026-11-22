@@ -295,7 +295,7 @@ QFrame#editor { background: #ffffff; border: 1px solid #dddddd; border-radius: 8
 #compactSummary { background: #f5f5f5; border: 1px solid #dddddd; border-radius: 7px; padding: 10px; }
 QLineEdit, QPlainTextEdit, QDateEdit, QComboBox { background: #ffffff; color: #111111; border: 1px solid #cccccc; border-radius: 5px; padding: 7px; }
 QPlainTextEdit { min-height: 46px; }
-QTableWidget { background: #ffffff; border: 1px solid #dddddd; gridline-color: #eeeeee; selection-background-color: #eeeeee; selection-color: #111111; }
+QTableWidget { background: #ffffff; border: 1px solid #dddddd; border-radius: 8px; gridline-color: #eeeeee; selection-background-color: #eeeeee; selection-color: #111111; }
 QHeaderView::section { background: #f5f5f5; color: #111111; border: none; border-bottom: 1px solid #dddddd; padding: 8px; font-weight: 600; }
 QTableWidget::item { padding: 7px; }
 QPushButton { background: #111111; color: #ffffff; border: 1px solid #111111; border-radius: 5px; padding: 7px 11px; }
@@ -315,7 +315,7 @@ QFrame#editor { background: #111111; border: 1px solid #303030; border-radius: 8
 #compactSummary { background: #151515; border: 1px solid #303030; border-radius: 7px; padding: 10px; }
 QLineEdit, QPlainTextEdit, QDateEdit, QComboBox { background: #111111; color: #f5f5f5; border: 1px solid #444444; border-radius: 5px; padding: 7px; }
 QPlainTextEdit { min-height: 46px; }
-QTableWidget { background: #0b0b0b; alternate-background-color: #111111; border: 1px solid #303030; gridline-color: #222222; selection-background-color: #292929; selection-color: #ffffff; }
+QTableWidget { background: #0b0b0b; alternate-background-color: #111111; border: 1px solid #303030; border-radius: 8px; gridline-color: #222222; selection-background-color: #292929; selection-color: #ffffff; }
 QHeaderView::section { background: #151515; color: #f5f5f5; border: none; border-bottom: 1px solid #303030; padding: 8px; font-weight: 600; }
 QTableWidget::item { padding: 7px; }
 QPushButton { background: #f5f5f5; color: #111111; border: 1px solid #f5f5f5; border-radius: 5px; padding: 7px 11px; }
