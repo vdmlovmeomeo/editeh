@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import sys
-from datetime import date
+from datetime import date, datetime
+import random
 from pathlib import Path
 
-from PyQt6.QtCore import QDate, Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QDate, Qt, QThread, pyqtSignal, QEvent
 from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPixmap
 from PyQt6.QtCore import QSettings
-from PyQt6.QtWidgets import QApplication, QCheckBox, QComboBox, QDateEdit, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QCheckBox, QComboBox, QDateEdit, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QGridLayout
 
 from dash_display import HeatmapCompleted, HeatmapDeadline
 from manager import TaskManager
@@ -106,6 +107,9 @@ class MainWindow(QMainWindow):
         root = QWidget(); self.setCentralWidget(root); layout = QHBoxLayout(root); layout.setContentsMargins(0, 0, 0, 0)
         sidebar = QFrame(objectName="sidebar"); self.sidebar = sidebar; side = QVBoxLayout(sidebar); brand = QLabel("tba"); brand.setObjectName("brand"); side.addWidget(brand) # pyright: ignore[reportCallIssue]
         self.cat_image = QLabel(); self.cat_image.setAlignment(Qt.AlignmentFlag.AlignCenter); self.cat_image.setFixedHeight(88); side.addWidget(self.cat_image)
+        self.cat_image.installEventFilter(self)
+        self.greeting_label = QLabel(); self.greeting_label.setWordWrap(True); self.greeting_label.setAlignment(Qt.AlignmentFlag.AlignCenter); side.addWidget(self.greeting_label)
+        self.greetings = [line.strip() for line in (ROOT / "assets" / "greetings.txt").read_text(encoding="utf-8").splitlines() if line.strip()]
         self.tasks_nav = QPushButton("tasks"); self.tasks_nav.clicked.connect(lambda: self.pages.setCurrentIndex(0)); side.addWidget(self.tasks_nav)
         self.dashboard_nav = QPushButton("dashboard"); self.dashboard_nav.clicked.connect(lambda: self.pages.setCurrentIndex(1)); side.addWidget(self.dashboard_nav)
         side.addStretch(); side.addWidget(QLabel("appearance"))
@@ -131,6 +135,28 @@ class MainWindow(QMainWindow):
 
     def toggle_theme(self):
         self.theme = "light" if self.theme == "dark" else "dark"; SETTINGS.setValue("theme", self.theme); self.apply_appearance(); self.refresh_tasks()
+
+    def eventFilter(self, watched, event):
+        if watched is self.cat_image and event.type() == QEvent.Type.Enter:
+            self.greeting_label.setText(self.pick_greeting())
+        elif watched is self.cat_image and event.type() == QEvent.Type.Leave:
+            self.greeting_label.clear()
+        return super().eventFilter(watched, event)
+
+    def pick_greeting(self):
+        hour = datetime.now().hour
+        period = "morning" if hour < 11 else "afternoon" if hour < 17 else "evening" if hour < 21 else "night"
+        context = "weekend" if date.today().weekday() >= 5 else "weekday"
+        keywords = {
+            "morning": ("morning", "sunshine", "rise", "early bird", "overachiever"),
+            "afternoon": ("afternoon", "coffee", "curious", "problem solver", "tinkerer"),
+            "evening": ("evening", "stargazer", "brainstormer", "fresh start", "back"),
+            "night": ("night", "midnight", "late-night", "dreamer"),
+            "weekend": ("weekend", "warrior", "fresh start"),
+            "weekday": ("deadline", "homework", "task", "focus", "plan"),
+        }
+        matches = [g for g in self.greetings if any(k in g.casefold() for k in keywords[period] + keywords[context])]
+        return random.choice(matches or self.greetings) if self.greetings else "Hello there"
 
     def toggle_font_theme(self):
         self.font_theme = "clean" if self.font_theme == "handwriting" else "handwriting"; SETTINGS.setValue("font_theme", self.font_theme); self.apply_appearance(); self.refresh_tasks()
@@ -164,11 +190,17 @@ class MainWindow(QMainWindow):
         return page
 
     def build_dashboard_page(self):
-        page = QWidget(); layout = QVBoxLayout(page); heading = QLabel("dashboard"); heading.setObjectName("heading"); layout.addWidget(heading); row = QVBoxLayout()
+        page = QWidget(); layout = QVBoxLayout(page); heading = QLabel("dashboard"); heading.setObjectName("heading"); layout.addWidget(heading); row = QGridLayout()
         today = date.today()
         deadline = HeatmapDeadline(self.manager.get_all_task(), today.year, today.month)
         completed = HeatmapCompleted(self.manager.get_all_task(), today.year, today.month)
-        row.addWidget(QLabel("deadline dashboard ⤵")); row.addWidget(deadline); row.addWidget(QLabel("\n\n\n\ncompleted dashboard ⤵")); row.addWidget(completed)
+        deadline_card = QFrame(); deadline_card.setObjectName("dashboardCard")
+        deadline_layout = QVBoxLayout(deadline_card); deadline_layout.setContentsMargins(10, 8, 10, 10)
+        deadline_layout.addWidget(QLabel("deadline dashboard")); deadline_layout.addWidget(deadline)
+        completed_card = QFrame(); completed_card.setObjectName("dashboardCard")
+        completed_layout = QVBoxLayout(completed_card); completed_layout.setContentsMargins(10, 8, 10, 10)
+        completed_layout.addWidget(QLabel("completed dashboard")); completed_layout.addWidget(completed)
+        row.addWidget(deadline_card, 0, 0); row.addWidget(completed_card, 0, 1)
         layout.addLayout(row); layout.addStretch(); return page
 
     @staticmethod
@@ -292,6 +324,7 @@ QWidget { background: #ffffff; color: #111111; font-size: 13px; }
 #brand { color: #111111; font-size: 22px; font-weight: 600; padding: 10px 6px 22px; }
 #heading { font-size: 26px; font-weight: 600; }
 QFrame#editor { background: #ffffff; border: 1px solid #dddddd; border-radius: 8px; padding: 8px; }
+QFrame#dashboardCard { background: #fafafa; border: 1px solid #d9d9d9; border-radius: 10px; }
 #compactSummary { background: #f5f5f5; border: 1px solid #dddddd; border-radius: 7px; padding: 10px; }
 QLineEdit, QPlainTextEdit, QDateEdit, QComboBox { background: #ffffff; color: #111111; border: 1px solid #cccccc; border-radius: 5px; padding: 7px; }
 QPlainTextEdit { min-height: 46px; }
@@ -312,6 +345,7 @@ QWidget { background: #080808; color: #f5f5f5; font-size: 13px; }
 #brand { color: #ffffff; font-size: 22px; font-weight: 600; padding: 10px 6px 22px; }
 #heading { font-size: 26px; font-weight: 600; }
 QFrame#editor { background: #111111; border: 1px solid #303030; border-radius: 8px; padding: 8px; }
+QFrame#dashboardCard { background: #111111; border: 1px solid #383838; border-radius: 10px; }
 #compactSummary { background: #151515; border: 1px solid #303030; border-radius: 7px; padding: 10px; }
 QLineEdit, QPlainTextEdit, QDateEdit, QComboBox { background: #111111; color: #f5f5f5; border: 1px solid #444444; border-radius: 5px; padding: 7px; }
 QPlainTextEdit { min-height: 46px; }

@@ -1,8 +1,9 @@
 import sys
 import calendar
 from math import ceil
-from PyQt6.QtWidgets import QApplication, QWidget, QGridLayout, QLabel, QVBoxLayout
+from PyQt6.QtWidgets import QApplication, QWidget, QGridLayout, QLabel, QVBoxLayout, QHBoxLayout
 from PyQt6.QtCore import Qt
+from datetime import date
 from manager import TaskManager
 from dash import deadline_heatmap, completed_heatmap
 
@@ -43,6 +44,24 @@ def make_label(text: str, bold: bool = False) -> QLabel:
     return label
 
 
+def make_legend(colors, labels):
+    legend = QHBoxLayout()
+    legend.setSpacing(10)
+    for color, text in zip(colors, labels):
+        swatch = QLabel(" ")
+        swatch.setFixedSize(12, 12)
+        swatch.setStyleSheet(f"background: {color}; border-radius: 3px;")
+        item = QHBoxLayout()
+        item.setSpacing(4)
+        item.addWidget(swatch)
+        item.addWidget(QLabel(text))
+        wrapper = QWidget()
+        wrapper.setLayout(item)
+        legend.addWidget(wrapper)
+    legend.addStretch()
+    return legend
+
+
 class HeatmapDeadline(QWidget):
     def __init__(self, tasks, year: int, month: int):
         super().__init__()
@@ -52,9 +71,15 @@ class HeatmapDeadline(QWidget):
         max_count = int(counts.max()) if counts.size else 0
 
         layout = QVBoxLayout(self)
-        layout.addWidget(make_label(f"{month}/{year}", bold=True))
+        layout.setContentsMargins(16, 12, 16, 12)
+        total = int(counts.sum())
+        title = make_label(f"{month}/{year}  ·  {total} deadline" + ("s" if total != 1 else ""), bold=True)
+        layout.addWidget(title)
 
         grid = QGridLayout()
+        grid.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(6)
         layout.addLayout(grid)
 
         # tiêu đề thứ, start: thứ 2
@@ -70,14 +95,17 @@ class HeatmapDeadline(QWidget):
                 level = min(n, 4)
                 text_color = "#1e1e2e" if level != 0 else "#cdd6f4"
 
-                cell = make_label(str(day))
-                cell.setMinimumSize(20, 20)
+                cell = make_label(f"{day}\n{n}" if n else str(day))
+                cell.setMinimumSize(30, 30)
+                cell.setMaximumSize(30, 30)
+                today_border = "; border: 2px solid #ffffff" if date.today() == date(year, month, day) else ""
                 cell.setStyleSheet(
                     f"background-color: {DEADLINE_COLORS[level]};"
-                    f"color: {text_color}; border-radius: 3px;"
+                    f"color: {text_color}; border-radius: 3px;{today_border}"
                     )
                 cell.setToolTip(f"{n} deadline")
                 grid.addWidget(cell, row, col)
+        layout.addLayout(make_legend(DEADLINE_COLORS[:5], ["none", "1", "2", "3", "4+"]))
 
 class HeatmapCompleted(QWidget):
     def __init__(self, tasks, year: int, month: int):
@@ -88,9 +116,15 @@ class HeatmapCompleted(QWidget):
         max_count = int(counts.max()) if counts.size else 0
 
         layout = QVBoxLayout(self)
-        layout.addWidget(make_label(f"{month}/{year}", bold=True))
+        layout.setContentsMargins(16, 12, 16, 12)
+        total = int(counts.sum())
+        title = make_label(f"{month}/{year}  ·  {total} completed" + (" tasks" if total != 1 else " task"), bold=True)
+        layout.addWidget(title)
 
         grid = QGridLayout()
+        grid.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(6)
         layout.addLayout(grid)
 
         for col, name in enumerate(["M", "T", "W", "T", "F", "S", "S"]):
@@ -106,14 +140,17 @@ class HeatmapCompleted(QWidget):
                 level = min(n, 4)
                 text_color = "#1e1e2e" if level != 0 else "#cdd6f4"
 
-                cell = make_label(str(day))
-                cell.setMinimumSize(20, 20)
+                cell = make_label(f"{day}\n{n}" if n else str(day))
+                cell.setMinimumSize(30, 30)
+                cell.setMaximumSize(30, 30)
+                today_border = "; border: 2px solid #ffffff" if date.today() == date(year, month, day) else ""
                 cell.setStyleSheet(
                     f"background-color: {COMPLETED_COLORS[level]};"
-                    f"color: {text_color}; border-radius: 4px;"
+                    f"color: {text_color}; border-radius: 4px;{today_border}"
                     )
                 cell.setToolTip(f"{n} completed")
                 grid.addWidget(cell, row, col)
+        layout.addLayout(make_legend(COMPLETED_COLORS[:5], ["none", "1", "2", "3", "4+"]))
 
 
 if __name__ == "__main__":
