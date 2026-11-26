@@ -1,5 +1,3 @@
-"""Application entry point for the PyQt6 task planner."""
-
 from app_gui import main
 
 

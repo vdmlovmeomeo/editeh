@@ -52,13 +52,13 @@ class HeatmapDeadline(QWidget):
         max_count = int(counts.max()) if counts.size else 0
 
         layout = QVBoxLayout(self)
-        layout.addWidget(make_label(f"Tháng {month}/{year}", bold=True))
+        layout.addWidget(make_label(f"{month}/{year}", bold=True))
 
         grid = QGridLayout()
         layout.addLayout(grid)
 
         # tiêu đề thứ, start: thứ 2
-        for col, name in enumerate(["T2", "T3", "T4", "T5", "T6", "T7", "CN"]):
+        for col, name in enumerate(["M", "T", "W", "T", "F", "S", "S"]):
             grid.addWidget(make_label(name, bold=True), 0, col)
 
         for row, week in enumerate(calendar.monthcalendar(year, month), start=1):
@@ -88,12 +88,12 @@ class HeatmapCompleted(QWidget):
         max_count = int(counts.max()) if counts.size else 0
 
         layout = QVBoxLayout(self)
-        layout.addWidget(make_label(f"Tháng {month}/{year}", bold=True))
+        layout.addWidget(make_label(f"{month}/{year}", bold=True))
 
         grid = QGridLayout()
         layout.addLayout(grid)
 
-        for col, name in enumerate(["T2", "T3", "T4", "T5", "T6", "T7", "CN"]):
+        for col, name in enumerate(["M", "T", "W", "T", "F", "S", "S"]):
             grid.addWidget(make_label(name, bold=True), 0, col)
 
         # Mỗi tuần là một hàng, số 0 là ô trống của ngày thuộc tháng khác

@@ -22,9 +22,12 @@ Quy tắc:
 7. Không tự bịa chữ khó đọc, giữ phần đọc được.
 8. Một môn có nhiều việc con (nhiều dòng hoặc có nhánh) thì tách thành nhiều task, mỗi việc con là một task riêng, cùng title và deadline. Ví dụ ESL có 3 việc thì ra 3 task.
 9. Tên môn viết chuẩn: Toán, Văn, Anh, ESL, Sử, Địa, Lý, Hóa, Sinh học, Tin. Chữ viết tay giống "Uẩn" hoặc "Uần" thì là "Văn".
-10. Chỉ trả JSON, không giải thích.
+10. giầy là giấy.
+11. Chỉ trả JSON, không giải thích.
 """
+
 """
+qwen3.5:0.8b
 minicpm-v
 minicpm-v4.6
 lfm3-omni:2b
@@ -36,8 +39,8 @@ gemma3n:e4b
 nemotron-3.5-bolt:e4b
 bonsai-2:2b
 """
-
-MODEL = "lfm3-omni:2b"
+MODEL = "qwen3.5:0.8b"
+# MODEL = "lfm3-omni:2b"
 # MODEL = 'gemma3n:e2b'
 MAX_IMAGE_SIDE = 1024
 IMAGE_QUALITY = 100
@@ -203,7 +206,7 @@ def extract_tasks(image_path: str) -> list[dict]:
                     "images": [str(prepared_image.resolve())],
                 }],
                 format="json",
-                options={"temperature": 0, "num_predict": 2048, "num_ctx": 8192, "num_gpu": 0},
+                options={"temperature": 0, "num_predict": 2048, "num_ctx": 8192},
                 stream=False,
             )
             text = (response.get("message", {}).get("content") or "").strip()
@@ -278,7 +281,8 @@ def import_from_image(manager, image_path: str) -> int:
 
 
 if __name__ == "__main__":
-    image_path = Path(__file__).with_name("bt2.jpg")
+    # image_path = Path(__file__).with_name("C:\\Users\\vuong\\school\\2026-2027\\editeh\\idea2\\samples\\bt2.jpg")
+    image_path = 'C:/Users/vuong/school/2026-2027/editeh/idea2/samples/bt2.jpg'
     try:
         print(extract_tasks(str(image_path)))
     except Exception as exc:
